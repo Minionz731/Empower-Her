@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Empower Her — Community Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400;1,600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <!-- Firebase v9 compat SDK (no build step needed) -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary: #B83558;
+      --primary-light: #D4637A;
+      --blush: #FDF0F3;
+      --soft-pink: #F5E1E8;
+      --border: #E8D0D9;
+      --gold: #C4924A;
+      --dark: #1A1212;
+      --mid: #8A7078;
+      --white: #FFFFFF;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--blush);
+      font-family: 'DM Sans', sans-serif;
+      color: var(--dark);
+      min-height: 100vh;
+    }
+
+    /* ─── HEADER ─── */
+    .site-header {
+      text-align: center;
+      padding: clamp(40px, 6vw, 70px) clamp(20px, 4vw, 40px) 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .church-label {
+      font-size: 10px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 500;
+      margin-bottom: 20px;
+    }
+
+    /* ── LOGO: replace the <img> src with your logo file path ── */
+    .logo-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .logo-wrap img {
+      max-height: 110px;
+      max-width: 340px;
+      object-fit: contain;
+    }
+
+    /* Shown only if logo.png is missing / while it loads */
+    .logo-fallback {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(52px, 11vw, 100px);
+      font-weight: 300;
+      font-style: italic;
+      color: var(--primary);
+      line-height: 0.9;
+      letter-spacing: -0.02em;
+    }
+
+    .site-tagline {
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--mid);
+      font-weight: 300;
+      margin: 8px 0 0;
+    }
+
+    /* ─── NAVIGATION ─── */
+    .nav {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 36px;
+      gap: 0;
+    }
+
+    .nav-btn {
+      padding: clamp(14px, 2vw, 20px) clamp(16px, 4vw, 44px);
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 400;
+      color: var(--mid);
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s;
+      white-space: nowrap;
+    }
+
+    .nav-btn.active,
+    .nav-btn:hover {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      font-weight: 500;
+    }
+
+    /* ─── SUCCESS BANNER ─── */
+    .success-banner {
+      background: var(--soft-pink);
+      color: var(--primary);
+      padding: 16px 24px;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      animation: fadeUp 0.3s ease;
+      display: none;
+    }
+
+    .success-banner.show { display: block; }
+
+    /* ─── MAIN CONTENT ─── */
+    .content {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: clamp(40px, 6vw, 72px) clamp(20px, 4vw, 40px);
+    }
+
+    .section { display: none; animation: fadeUp 0.35s ease; }
+    .section.active { display: block; }
+
+    /* ─── SECTION HEADER ─── */
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(30px, 6vw, 50px);
+      font-weight: 300;
+      font-style: italic;
+      color: var(--primary);
+      margin-bottom: 8px;
+      line-height: 1.05;
+    }
+
+    .section-sub {
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--mid);
+      margin-bottom: 44px;
+    }
+
+    /* ─── FORM CARD ─── */
+    .form-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      padding: clamp(24px, 4vw, 36px);
+      margin-bottom: 56px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--mid);
+      margin-bottom: 10px;
+    }
+
+    .field-input,
+    .field-textarea {
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 300;
+      color: var(--dark);
+      background: transparent;
+      outline: none;
+      transition: border-color 0.2s;
+      margin-bottom: 24px;
+    }
+
+    .field-textarea {
+      resize: none;
+      min-height: 120px;
+      line-height: 1.8;
+      display: block;
+      margin-bottom: 0;
+    }
+
+    .field-input:focus,
+    .field-textarea:focus { border-bottom-color: var(--primary); }
+
+    ::placeholder { color: #C0A8B2; }
+
+    .form-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 20px;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .anon-note {
+      font-size: 11px;
+      color: var(--mid);
+      letter-spacing: 0.04em;
+    }
+
+    .submit-btn {
+      background: var(--primary);
+      color: var(--white);
+      border: none;
+      padding: 14px 36px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .submit-btn:not(:disabled):hover { opacity: 0.85; }
+
+    /* ─── FEED ─── */
+    .feed-label {
+      font-size: 10px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--mid);
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 0;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 0;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      font-style: italic;
+      color: var(--mid);
+    }
+
+    .loading-state {
+      text-align: center;
+      padding: 60px 0;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px;
+      font-style: italic;
+      color: var(--mid);
+    }
+
+    /* ─── POST CARD ─── */
+    .post-card {
+      padding: 28px 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 20px;
+      animation: fadeUp 0.4s ease both;
+    }
+
+    .post-accent {
+      width: 2px;
+      min-width: 2px;
+      background: var(--primary);
+      opacity: 0.25;
+      border-radius: 2px;
+    }
+
+    .post-body { flex: 1; }
+
+    .post-event {
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--primary);
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .post-text {
+      font-size: 15px;
+      line-height: 1.85;
+      font-weight: 300;
+      color: var(--dark);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .post-meta {
+      font-size: 11px;
+      color: var(--mid);
+      margin-top: 12px;
+      letter-spacing: 0.04em;
+    }
+
+    /* ─── FOOTER ─── */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 24px;
+      text-align: center;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--mid);
+    }
+
+    /* ─── ANIMATIONS ─── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 520px) {
+      .form-footer { flex-direction: column; align-items: flex-start; }
+      .submit-btn  { width: 100%; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ══════════════════ HEADER ══════════════════ -->
+  <header class="site-header">
+    <div class="church-label">C N M &nbsp;·&nbsp; ECGTJN Church</div>
+
+    <div class="logo-wrap">
+      <!--
+        ┌─────────────────────────────────────────────────────────┐
+        │  LOGO INSTRUCTIONS                                       │
+        │  1. Save your logo file as  logo.png  (or .svg / .jpg)  │
+        │  2. Put it in the same folder as this index.html file   │
+        │  3. Update the src below if you used a different name   │
+        └─────────────────────────────────────────────────────────┘
+      -->
+      <img src="ehLogo.png" alt="Empower Her"
+           onerror="this.style.display='none'; document.getElementById('logo-fallback').style.display='block';" />
+      <div id="logo-fallback" class="logo-fallback" style="display:none;">Empower Her</div>
+    </div>
+
+    <p class="site-tagline">Youth Women Development &amp; Empowerment Initiative</p>
+
+    <nav class="nav">
+      <button class="nav-btn active" onclick="switchTab('stories', this)">Stories</button>
+      <button class="nav-btn" onclick="switchTab('questions', this)">Questions</button>
+      <button class="nav-btn" onclick="switchTab('learnt', this)">What I Learnt</button>
+    </nav>
+  </header>
+
+  <!-- ══════════════════ SUCCESS BANNER ══════════════════ -->
+  <div class="success-banner" id="success-banner">
+    ✦ &nbsp;<span id="success-text"></span>
+  </div>
+
+  <!-- ══════════════════ MAIN ══════════════════ -->
+  <main class="content">
+
+    <!-- ── STORIES ── -->
+    <section class="section active" id="tab-stories">
+      <h2 class="section-title">Share your story</h2>
+      <p class="section-sub">All stories are posted anonymously</p>
+
+      <div class="form-card">
+        <label class="field-label">Your story</label>
+        <textarea id="story-text" class="field-textarea"
+          placeholder="Share what's on your heart — your journey, your healing, your breakthrough..."></textarea>
+        <div class="form-footer">
+          <span class="anon-note">✦ No name required. Your identity is protected.</span>
+          <button class="submit-btn" id="story-btn" onclick="submitStory()">Share Anonymously</button>
+        </div>
+      </div>
+
+      <div class="feed-label">Community Stories &nbsp;✦</div>
+      <div id="stories-feed"><div class="loading-state">Loading stories...</div></div>
+    </section>
+
+    <!-- ── QUESTIONS ── -->
+    <section class="section" id="tab-questions">
+      <h2 class="section-title">Ask a question</h2>
+      <p class="section-sub">Safe space &nbsp;·&nbsp; No judgement &nbsp;·&nbsp; All questions are anonymous</p>
+
+      <div class="form-card">
+        <label class="field-label">Your question</label>
+        <textarea id="question-text" class="field-textarea"
+          placeholder="What's something you've been afraid to ask? Ask freely here..."></textarea>
+        <div class="form-footer">
+          <span class="anon-note">✦ Questions are visible to the community — never to a name.</span>
+          <button class="submit-btn" id="question-btn" onclick="submitQuestion()">Ask Anonymously</button>
+        </div>
+      </div>
+
+      <div class="feed-label">Community Questions &nbsp;✦</div>
+      <div id="questions-feed"><div class="loading-state">Loading questions...</div></div>
+    </section>
+
+    <!-- ── WHAT I LEARNT ── -->
+    <section class="section" id="tab-learnt">
+      <h2 class="section-title">What I learnt</h2>
+      <p class="section-sub">Share your takeaways from Empower Her events</p>
+
+      <div class="form-card">
+        <label class="field-label">Event name</label>
+        <input type="text" id="learnt-event" class="field-input"
+               placeholder="e.g. Becoming Her — Women's Month Gathering" />
+
+        <label class="field-label">What did you learn?</label>
+        <textarea id="learnt-text" class="field-textarea"
+          placeholder="A key insight, a scripture that hit different, something that shifted your perspective..."></textarea>
+        <div class="form-footer">
+          <span class="anon-note">✦ Your name won't appear. Only your words.</span>
+          <button class="submit-btn" id="learnt-btn" onclick="submitLearnt()">Share Learnings</button>
+        </div>
+      </div>
+
+      <div class="feed-label">Community Learnings &nbsp;✦</div>
+      <div id="learnt-feed"><div class="loading-state">Loading learnings...</div></div>
+    </section>
+
+  </main>
+
+  <!-- ══════════════════ FOOTER ══════════════════ -->
+  <footer class="site-footer">
+    ✦ &nbsp;Empower Her Portal &nbsp;·&nbsp; A safe, anonymous community space
+  </footer>
+
+
+  <script>
+    // ════════════════════════════════════════════════════════════════
+    //  FIREBASE SETUP
+    //  ─────────────────────────────────────────────────────────────
+    //  1. Go to https://console.firebase.google.com
+    //  2. Click "Add project" → name it "empower-her" → Create
+    //  3. In the project dashboard: Build → Firestore Database → Create
+    //     (choose "production mode" → pick a region close to South Africa e.g. europe-west1)
+    //  4. Click the </> web icon on the project overview to register a web app
+    //  5. Copy your firebaseConfig values below, replacing each placeholder
+    //  6. In Firestore → Rules tab, paste the security rules from the bottom of this file
+    // ════════════════════════════════════════════════════════════════
+
+    const firebaseConfig = {
+      apiKey:            "PASTE_YOUR_API_KEY_HERE",
+      authDomain:        "PASTE_YOUR_AUTH_DOMAIN_HERE",
+      projectId:         "PASTE_YOUR_PROJECT_ID_HERE",
+      storageBucket:     "PASTE_YOUR_STORAGE_BUCKET_HERE",
+      messagingSenderId: "PASTE_YOUR_SENDER_ID_HERE",
+      appId:             "PASTE_YOUR_APP_ID_HERE"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    // ─── TAB SWITCHING ────────────────────────────────────────────
+    function switchTab(tab, btn) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    // ─── SUCCESS BANNER ───────────────────────────────────────────
+    function showSuccess(msg) {
+      const banner = document.getElementById('success-banner');
+      document.getElementById('success-text').textContent = msg;
+      banner.classList.add('show');
+      setTimeout(() => banner.classList.remove('show'), 4500);
+    }
+
+    // ─── DATE FORMAT ──────────────────────────────────────────────
+    function formatDate(ts) {
+      if (!ts) return '';
+      const d = ts.toDate ? ts.toDate() : new Date(ts);
+      return d.toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric' });
+    }
+
+    // ─── RENDER HELPERS ───────────────────────────────────────────
+    function renderPosts(containerId, docs, type) {
+      const el = document.getElementById(containerId);
+      if (docs.length === 0) {
+        el.innerHTML = `<div class="empty-state">
+          ${type === 'stories' ? 'Be the first to share your story.' :
+            type === 'questions' ? 'No questions yet. Yours could be the first.' :
+            'Be the first to share your takeaways.'}
+        </div>`;
+        return;
+      }
+      el.innerHTML = docs.map(doc => {
+        const d = doc.data();
+        const eventBadge = (type === 'learnt' && d.eventName)
+          ? `<div class="post-event">✦ &nbsp;${escHtml(d.eventName)}</div>` : '';
+        const metaLabel = type === 'stories' ? 'Shared anonymously'
+                        : type === 'questions' ? 'Asked anonymously'
+                        : 'Shared learnings';
+        return `
+          <div class="post-card">
+            <div class="post-accent"></div>
+            <div class="post-body">
+              ${eventBadge}
+              <div class="post-text">${escHtml(d.content)}</div>
+              <div class="post-meta">${metaLabel} &nbsp;·&nbsp; ${formatDate(d.createdAt)}</div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function escHtml(str) {
+      return String(str)
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+        .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    // ─── LOAD FEEDS (real-time listeners) ─────────────────────────
+    db.collection('stories').orderBy('createdAt','desc').limit(50)
+      .onSnapshot(snap => renderPosts('stories-feed', snap.docs, 'stories'));
+
+    db.collection('questions').orderBy('createdAt','desc').limit(50)
+      .onSnapshot(snap => renderPosts('questions-feed', snap.docs, 'questions'));
+
+    db.collection('learnt').orderBy('createdAt','desc').limit(50)
+      .onSnapshot(snap => renderPosts('learnt-feed', snap.docs, 'learnt'));
+
+    // ─── SUBMIT: STORY ────────────────────────────────────────────
+    async function submitStory() {
+      const text = document.getElementById('story-text').value.trim();
+      if (!text) return;
+      const btn = document.getElementById('story-btn');
+      btn.disabled = true; btn.textContent = 'Sharing...';
+      try {
+        await db.collection('stories').add({
+          content: text,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        document.getElementById('story-text').value = '';
+        showSuccess('Your story has been shared with the community.');
+      } catch(e) { alert('Something went wrong. Please try again.'); console.error(e); }
+      btn.disabled = false; btn.textContent = 'Share Anonymously';
+    }
+
+    // ─── SUBMIT: QUESTION ─────────────────────────────────────────
+    async function submitQuestion() {
+      const text = document.getElementById('question-text').value.trim();
+      if (!text) return;
+      const btn = document.getElementById('question-btn');
+      btn.disabled = true; btn.textContent = 'Submitting...';
+      try {
+        await db.collection('questions').add({
+          content: text,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        document.getElementById('question-text').value = '';
+        showSuccess('Your question has been submitted anonymously.');
+      } catch(e) { alert('Something went wrong. Please try again.'); console.error(e); }
+      btn.disabled = false; btn.textContent = 'Ask Anonymously';
+    }
+
+    // ─── SUBMIT: WHAT I LEARNT ───────────────────────────────────
+    async function submitLearnt() {
+      const eventName = document.getElementById('learnt-event').value.trim();
+      const text      = document.getElementById('learnt-text').value.trim();
+      if (!eventName || !text) {
+        alert('Please fill in both the event name and what you learnt.');
+        return;
+      }
+      const btn = document.getElementById('learnt-btn');
+      btn.disabled = true; btn.textContent = 'Sharing...';
+      try {
+        await db.collection('learnt').add({
+          eventName,
+          content: text,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        document.getElementById('learnt-event').value = '';
+        document.getElementById('learnt-text').value  = '';
+        showSuccess('Your learnings have been shared with the community.');
+      } catch(e) { alert('Something went wrong. Please try again.'); console.error(e); }
+      btn.disabled = false; btn.textContent = 'Share Learnings';
+    }
+
+
+    /*
+    ════════════════════════════════════════════════════════════════
+     FIRESTORE SECURITY RULES
+     ─────────────────────────────────────────────────────────────
+     In Firebase Console → Firestore → Rules tab, replace everything
+     with the rules below, then click "Publish":
+
+    rules_version = '2';
+    service cloud.firestore {
+      match /databases/{database}/documents {
+
+        match /stories/{doc} {
+          allow read: if true;
+          allow create: if request.resource.data.content is string
+                        && request.resource.data.content.size() > 0
+                        && request.resource.data.content.size() < 5000;
+          allow update, delete: if false;
+        }
+
+        match /questions/{doc} {
+          allow read: if true;
+          allow create: if request.resource.data.content is string
+                        && request.resource.data.content.size() > 0
+                        && request.resource.data.content.size() < 2000;
+          allow update, delete: if false;
+        }
+
+        match /learnt/{doc} {
+          allow read: if true;
+          allow create: if request.resource.data.content is string
+                        && request.resource.data.content.size() > 0
+                        && request.resource.data.content.size() < 5000
+                        && request.resource.data.eventName is string
+                        && request.resource.data.eventName.size() > 0;
+          allow update, delete: if false;
+        }
+
+      }
+    }
+    ════════════════════════════════════════════════════════════════
+    */
+  </script>
+</body>
+</html>
