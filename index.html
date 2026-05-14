@@ -463,12 +463,12 @@
   }
 
   /* ── REAL-TIME LISTENERS (approved only) ──────────────────────── */
-  db.collection('stories').where('status','==','approved').orderBy('createdAt','desc').limit(60)
-    .onSnapshot(s => renderFeed('stories-feed', s.docs, 'stories'));
-  db.collection('questions').where('status','==','approved').orderBy('createdAt','desc').limit(60)
-    .onSnapshot(s => renderFeed('questions-feed', s.docs, 'questions'));
-  db.collection('learnt').where('status','==','approved').orderBy('createdAt','desc').limit(60)
-    .onSnapshot(s => renderFeed('learnt-feed', s.docs, 'learnt'));
+  db.collection('stories').orderBy('createdAt','desc').limit(60)
+  .onSnapshot(s => renderFeed('stories-feed', s.docs.filter(d => d.data().status === 'approved'), 'stories'));
+db.collection('questions').orderBy('createdAt','desc').limit(60)
+  .onSnapshot(s => renderFeed('questions-feed', s.docs.filter(d => d.data().status === 'approved'), 'questions'));
+db.collection('learnt').orderBy('createdAt','desc').limit(60)
+  .onSnapshot(s => renderFeed('learnt-feed', s.docs.filter(d => d.data().status === 'approved'), 'learnt'));
 
   /* ── SUBMIT: STORY ────────────────────────────────────────────── */
   async function submitStory() {
