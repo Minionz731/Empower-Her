@@ -6,640 +6,679 @@
   <title>Empower Her — Community Portal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400;1,600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
-
-  <!-- Firebase v9 compat SDK (no build step needed) -->
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
 
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
     :root {
-      --primary: #B83558;
-      --primary-light: #D4637A;
-      --blush: #FDF0F3;
-      --soft-pink: #F5E1E8;
-      --border: #E8D0D9;
-      --gold: #C4924A;
-      --dark: #1A1212;
-      --mid: #8A7078;
-      --white: #FFFFFF;
+      --primary: #B83558; --primary-light: #D4637A;
+      --blush: #FDF0F3; --soft: #F5E1E8; --border: #E8D0D9;
+      --gold: #C4924A; --dark: #1A1212; --mid: #8A7078; --white: #FFFFFF;
+      --success: #3A8C5C; --danger: #B83030;
     }
-
     html { scroll-behavior: smooth; }
-
-    body {
-      background: var(--blush);
-      font-family: 'DM Sans', sans-serif;
-      color: var(--dark);
-      min-height: 100vh;
-    }
-
-    /* ─── HEADER ─── */
-    .site-header {
-      text-align: center;
-      padding: clamp(40px, 6vw, 70px) clamp(20px, 4vw, 40px) 0;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .church-label {
-      font-size: 10px;
-      letter-spacing: 0.3em;
-      text-transform: uppercase;
-      color: var(--gold);
-      font-weight: 500;
-      margin-bottom: 20px;
-    }
-
-    /* ── LOGO: replace the <img> src with your logo file path ── */
-    .logo-wrap {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      margin-bottom: 16px;
-    }
-
-    .logo-wrap img {
-      max-height: 110px;
-      max-width: 340px;
-      object-fit: contain;
-    }
-
-    /* Shown only if logo.png is missing / while it loads */
-    .logo-fallback {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: clamp(52px, 11vw, 100px);
-      font-weight: 300;
-      font-style: italic;
-      color: var(--primary);
-      line-height: 0.9;
-      letter-spacing: -0.02em;
-    }
-
-    .site-tagline {
-      font-size: 11px;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      color: var(--mid);
-      font-weight: 300;
-      margin: 8px 0 0;
-    }
-
-    /* ─── NAVIGATION ─── */
-    .nav {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      margin-top: 36px;
-      gap: 0;
-    }
-
-    .nav-btn {
-      padding: clamp(14px, 2vw, 20px) clamp(16px, 4vw, 44px);
-      font-size: 10px;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      font-family: 'DM Sans', sans-serif;
-      font-weight: 400;
-      color: var(--mid);
-      background: none;
-      border: none;
-      border-bottom: 2px solid transparent;
-      margin-bottom: -1px;
-      cursor: pointer;
-      transition: color 0.2s, border-color 0.2s;
-      white-space: nowrap;
-    }
-
-    .nav-btn.active,
-    .nav-btn:hover {
-      color: var(--primary);
-      border-bottom-color: var(--primary);
-      font-weight: 500;
-    }
-
-    /* ─── SUCCESS BANNER ─── */
-    .success-banner {
-      background: var(--soft-pink);
-      color: var(--primary);
-      padding: 16px 24px;
-      font-size: 12px;
-      letter-spacing: 0.08em;
-      text-align: center;
-      border-bottom: 1px solid var(--border);
-      animation: fadeUp 0.3s ease;
-      display: none;
-    }
-
-    .success-banner.show { display: block; }
-
-    /* ─── MAIN CONTENT ─── */
-    .content {
-      max-width: 740px;
-      margin: 0 auto;
-      padding: clamp(40px, 6vw, 72px) clamp(20px, 4vw, 40px);
-    }
-
-    .section { display: none; animation: fadeUp 0.35s ease; }
-    .section.active { display: block; }
-
-    /* ─── SECTION HEADER ─── */
-    .section-title {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: clamp(30px, 6vw, 50px);
-      font-weight: 300;
-      font-style: italic;
-      color: var(--primary);
-      margin-bottom: 8px;
-      line-height: 1.05;
-    }
-
-    .section-sub {
-      font-size: 10px;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      color: var(--mid);
-      margin-bottom: 44px;
-    }
-
-    /* ─── FORM CARD ─── */
-    .form-card {
-      background: var(--white);
-      border: 1px solid var(--border);
-      padding: clamp(24px, 4vw, 36px);
-      margin-bottom: 56px;
-    }
-
-    .field-label {
-      display: block;
-      font-size: 10px;
-      letter-spacing: 0.25em;
-      text-transform: uppercase;
-      color: var(--mid);
-      margin-bottom: 10px;
-    }
-
-    .field-input,
-    .field-textarea {
-      width: 100%;
-      border: none;
-      border-bottom: 1px solid var(--border);
-      padding: 10px 0 14px;
-      font-family: 'DM Sans', sans-serif;
-      font-size: 15px;
-      font-weight: 300;
-      color: var(--dark);
-      background: transparent;
-      outline: none;
-      transition: border-color 0.2s;
-      margin-bottom: 24px;
-    }
-
-    .field-textarea {
-      resize: none;
-      min-height: 120px;
-      line-height: 1.8;
-      display: block;
-      margin-bottom: 0;
-    }
-
-    .field-input:focus,
-    .field-textarea:focus { border-bottom-color: var(--primary); }
-
+    body { background: var(--blush); font-family: 'DM Sans', sans-serif; color: var(--dark); min-height: 100vh; }
     ::placeholder { color: #C0A8B2; }
 
-    .form-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-top: 20px;
-      flex-wrap: wrap;
-      gap: 14px;
-    }
+    /* HEADER */
+    .site-header { text-align: center; padding: clamp(40px,6vw,70px) clamp(20px,4vw,40px) 0; border-bottom: 1px solid var(--border); }
+    .church-label { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); font-weight: 500; margin-bottom: 20px; }
+    .logo-wrap { display: flex; justify-content: center; align-items: center; margin-bottom: 16px; min-height: 60px; }
+    .logo-wrap img { max-height: 110px; max-width: 340px; object-fit: contain; }
+    .logo-fallback { font-family: 'Cormorant Garamond', serif; font-size: clamp(52px,11vw,100px); font-weight: 300; font-style: italic; color: var(--primary); line-height: 0.9; letter-spacing: -0.02em; }
+    .site-tagline { font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--mid); font-weight: 300; margin: 8px 0 0; }
 
-    .anon-note {
-      font-size: 11px;
-      color: var(--mid);
-      letter-spacing: 0.04em;
-    }
+    /* NAV */
+    .nav { display: flex; justify-content: center; flex-wrap: wrap; margin-top: 36px; }
+    .nav-btn { padding: clamp(14px,2vw,20px) clamp(10px,3vw,34px); font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; font-family: 'DM Sans', sans-serif; font-weight: 400; color: var(--mid); background: none; border: none; border-bottom: 2px solid transparent; margin-bottom: -1px; cursor: pointer; transition: color .2s, border-color .2s; white-space: nowrap; }
+    .nav-btn.active, .nav-btn:hover { color: var(--primary); border-bottom-color: var(--primary); font-weight: 500; }
 
-    .submit-btn {
-      background: var(--primary);
-      color: var(--white);
-      border: none;
-      padding: 14px 36px;
-      font-family: 'DM Sans', sans-serif;
-      font-size: 10px;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      font-weight: 500;
-      cursor: pointer;
-      transition: opacity 0.2s;
-    }
+    /* BANNER */
+    .banner { padding: 16px 24px; font-size: 12px; letter-spacing: 0.08em; text-align: center; border-bottom: 1px solid var(--border); display: none; animation: fadeUp .3s ease; }
+    .banner.show { display: block; }
+    .banner.success { background: var(--soft); color: var(--primary); }
+    .banner.error   { background: #fde8e8; color: var(--danger); }
 
-    .submit-btn:disabled {
-      opacity: 0.4;
-      cursor: default;
-    }
+    /* CONTENT */
+    .content { max-width: 740px; margin: 0 auto; padding: clamp(40px,6vw,72px) clamp(20px,4vw,40px); }
+    .section { display: none; animation: fadeUp .35s ease; }
+    .section.active { display: block; }
+    .section-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(30px,6vw,50px); font-weight: 300; font-style: italic; color: var(--primary); margin-bottom: 8px; line-height: 1.05; }
+    .section-sub { font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--mid); margin-bottom: 44px; }
 
-    .submit-btn:not(:disabled):hover { opacity: 0.85; }
+    /* FORM */
+    .form-card { background: var(--white); border: 1px solid var(--border); padding: clamp(24px,4vw,36px); margin-bottom: 56px; }
+    .field-label { display: block; font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--mid); margin-bottom: 10px; }
+    .field-input, .field-textarea { width: 100%; border: none; border-bottom: 1px solid var(--border); padding: 10px 0 14px; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 300; color: var(--dark); background: transparent; outline: none; transition: border-color .2s; margin-bottom: 24px; display: block; }
+    .field-textarea { resize: none; min-height: 120px; line-height: 1.8; margin-bottom: 0; }
+    .field-input:focus, .field-textarea:focus { border-bottom-color: var(--primary); }
+    .form-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 20px; flex-wrap: wrap; gap: 14px; }
+    .anon-note { font-size: 11px; color: var(--mid); }
+    .submit-btn { background: var(--primary); color: var(--white); border: none; padding: 14px 36px; font-family: 'DM Sans', sans-serif; font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; font-weight: 500; cursor: pointer; transition: opacity .2s; }
+    .submit-btn:disabled { opacity: .4; cursor: default; }
+    .submit-btn:not(:disabled):hover { opacity: .85; }
 
-    /* ─── FEED ─── */
-    .feed-label {
-      font-size: 10px;
-      letter-spacing: 0.3em;
-      text-transform: uppercase;
-      color: var(--mid);
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 0;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 60px 0;
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 22px;
-      font-style: italic;
-      color: var(--mid);
-    }
-
-    .loading-state {
-      text-align: center;
-      padding: 60px 0;
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 20px;
-      font-style: italic;
-      color: var(--mid);
-    }
-
-    /* ─── POST CARD ─── */
-    .post-card {
-      padding: 28px 0;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      gap: 20px;
-      animation: fadeUp 0.4s ease both;
-    }
-
-    .post-accent {
-      width: 2px;
-      min-width: 2px;
-      background: var(--primary);
-      opacity: 0.25;
-      border-radius: 2px;
-    }
-
+    /* FEED */
+    .feed-label { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--mid); padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .empty-state, .loading-state { text-align: center; padding: 60px 0; font-family: 'Cormorant Garamond', serif; font-size: 22px; font-style: italic; color: var(--mid); }
+    .post-card { padding: 28px 0; border-bottom: 1px solid var(--border); display: flex; gap: 20px; animation: fadeUp .4s ease both; }
+    .post-accent { width: 2px; min-width: 2px; background: var(--primary); opacity: .25; border-radius: 2px; }
     .post-body { flex: 1; }
+    .post-event { font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--primary); font-weight: 500; margin-bottom: 8px; }
+    .post-text { font-size: 15px; line-height: 1.85; font-weight: 300; color: var(--dark); white-space: pre-wrap; word-break: break-word; }
+    .post-meta { font-size: 11px; color: var(--mid); margin-top: 12px; }
 
-    .post-event {
-      font-size: 10px;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      color: var(--primary);
-      font-weight: 500;
-      margin-bottom: 8px;
-    }
+    /* SUPPORT */
+    .support-info { background: var(--soft); border: 1px solid var(--border); padding: 18px 22px; margin-bottom: 32px; font-size: 13px; line-height: 1.75; }
+    .support-info a { color: var(--primary); text-decoration: none; font-weight: 500; }
+    .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px,1fr)); gap: 0 32px; }
+    .consent-row { display: flex; align-items: flex-start; gap: 10px; margin-top: 20px; }
+    .consent-row input[type=checkbox] { margin-top: 3px; accent-color: var(--primary); cursor: pointer; width: 15px; height: 15px; flex-shrink: 0; }
+    .consent-label { font-size: 12px; color: var(--mid); line-height: 1.65; cursor: pointer; }
+    .support-success { background: #EAF5EE; color: var(--success); padding: 14px 18px; margin-top: 20px; font-size: 13px; border-left: 3px solid var(--success); line-height: 1.7; display: none; }
+    .support-success.show { display: block; }
 
-    .post-text {
-      font-size: 15px;
-      line-height: 1.85;
-      font-weight: 300;
-      color: var(--dark);
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
+    /* FOOTER */
+    .site-footer { border-top: 1px solid var(--border); padding: 28px 24px; display: flex; align-items: center; justify-content: center; gap: 24px; flex-wrap: wrap; }
+    .footer-text { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--mid); }
+    .admin-link { background: none; border: none; font-size: 10px; color: var(--border); cursor: pointer; font-family: 'DM Sans', sans-serif; letter-spacing: 0.08em; transition: color .2s; }
+    .admin-link:hover { color: var(--mid); }
 
-    .post-meta {
-      font-size: 11px;
-      color: var(--mid);
-      margin-top: 12px;
-      letter-spacing: 0.04em;
-    }
+    /* ADMIN PANEL */
+    #admin-panel { min-height: 100vh; background: #150810; color: #fff; font-family: 'DM Sans', sans-serif; }
+    .adm-header { display: flex; align-items: center; justify-content: space-between; padding: 22px 32px; border-bottom: 1px solid rgba(255,255,255,.1); flex-wrap: wrap; gap: 12px; }
+    .adm-title { font-family: 'Cormorant Garamond', serif; font-size: 26px; font-style: italic; color: var(--primary-light); }
+    .adm-subtitle { font-size: 9px; letter-spacing: 0.3em; text-transform: uppercase; color: rgba(255,255,255,.3); margin-top: 2px; }
+    .back-btn { background: none; border: 1px solid rgba(255,255,255,.15); color: rgba(255,255,255,.5); padding: 10px 20px; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all .2s; }
+    .back-btn:hover { border-color: rgba(255,255,255,.4); color: rgba(255,255,255,.9); }
+    .adm-nav { display: flex; border-bottom: 1px solid rgba(255,255,255,.1); padding: 0 32px; overflow-x: auto; }
+    .adm-nav-btn { background: none; border: none; color: rgba(255,255,255,.4); padding: 15px 20px; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; cursor: pointer; font-family: 'DM Sans', sans-serif; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; display: flex; align-items: center; gap: 8px; transition: color .2s; }
+    .adm-nav-btn.active { color: var(--primary-light); border-bottom-color: var(--primary-light); font-weight: 500; }
+    .pending-badge { background: var(--gold); color: #fff; border-radius: 10px; padding: 2px 7px; font-size: 9px; font-weight: 700; }
+    .adm-body { max-width: 860px; margin: 0 auto; padding: 44px 32px; }
+    .adm-section { display: none; }
+    .adm-section.active { display: block; }
+    .adm-section-title { font-family: 'Cormorant Garamond', serif; font-size: 38px; font-style: italic; color: var(--primary-light); margin-bottom: 8px; }
+    .adm-section-sub { font-size: 12px; color: rgba(255,255,255,.35); margin-bottom: 36px; }
+    .adm-empty { text-align: center; padding: 60px 0; font-family: 'Cormorant Garamond', serif; font-size: 22px; font-style: italic; color: rgba(255,255,255,.2); }
+    .adm-card { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-left: 4px solid var(--gold); padding: 22px 24px; margin-bottom: 14px; }
+    .adm-card.status-approved { border-left-color: var(--success); }
+    .adm-card.status-hidden   { border-left-color: #555; }
+    .adm-event-tag { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--primary-light); margin-bottom: 8px; }
+    .adm-card-text { font-size: 14px; line-height: 1.75; color: rgba(255,255,255,.8); margin-bottom: 14px; white-space: pre-wrap; word-break: break-word; }
+    .adm-card-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    .adm-card-meta { font-size: 11px; color: rgba(255,255,255,.35); }
+    .status-tag { font-weight: 500; }
+    .status-tag.pending  { color: var(--gold); }
+    .status-tag.approved { color: var(--success); }
+    .status-tag.hidden   { color: #888; }
+    .adm-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .act-btn { border: none; padding: 8px 16px; font-size: 11px; cursor: pointer; font-family: 'DM Sans', sans-serif; letter-spacing: 0.1em; color: #fff; transition: opacity .15s; }
+    .act-btn:hover:not(:disabled) { opacity: .8; }
+    .act-btn:disabled { opacity: .4; cursor: default; }
+    .act-btn.publish { background: var(--success); }
+    .act-btn.hide    { background: #555; }
+    .act-btn.del     { background: var(--danger); }
 
-    /* ─── FOOTER ─── */
-    .site-footer {
-      border-top: 1px solid var(--border);
-      padding: 32px 24px;
-      text-align: center;
-      font-size: 11px;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--mid);
-    }
+    /* Follow-up cards */
+    .fu-card { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); padding: 24px; margin-bottom: 14px; }
+    .fu-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(150px,1fr)); gap: 12px 24px; margin-bottom: 16px; }
+    .fu-key { font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255,255,255,.3); margin-bottom: 3px; }
+    .fu-val { font-size: 14px; color: rgba(255,255,255,.8); word-break: break-all; }
+    .fu-concern { font-size: 13px; color: rgba(255,255,255,.65); line-height: 1.75; padding: 12px 16px; background: rgba(255,255,255,.04); margin-bottom: 16px; white-space: pre-wrap; }
+    .reply-btn { display: inline-block; background: var(--primary); color: #fff; text-decoration: none; padding: 10px 20px; font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; font-family: 'DM Sans', sans-serif; }
 
-    /* ─── ANIMATIONS ─── */
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(12px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
+    /* Settings */
+    .settings-block { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); padding: 32px; margin-bottom: 20px; }
+    .settings-key { display: block; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255,255,255,.4); margin-bottom: 12px; }
+    .settings-note { font-size: 11px; color: rgba(255,255,255,.3); line-height: 1.65; margin-bottom: 14px; }
+    .settings-input { width: 100%; background: transparent; border: none; border-bottom: 1px solid rgba(255,255,255,.15); color: rgba(255,255,255,.75); padding: 8px 0; font-size: 14px; font-family: 'DM Sans', sans-serif; outline: none; }
+    .settings-save-btn { background: var(--primary); color: #fff; border: none; padding: 14px 32px; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; cursor: pointer; font-family: 'DM Sans', sans-serif; font-weight: 500; }
+    .settings-ok { font-size: 12px; color: var(--success); margin-bottom: 12px; display: none; }
+    .settings-ok.show { display: block; }
 
-    /* ─── RESPONSIVE ─── */
+    /* MODAL */
+    #admin-modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 24px; animation: fadeIn .2s ease; }
+    .modal-box { background: var(--blush); padding: clamp(32px,5vw,52px); max-width: 420px; width: 100%; border: 1px solid var(--border); }
+    .modal-title { font-family: 'Cormorant Garamond', serif; font-size: 34px; font-style: italic; color: var(--primary); margin-bottom: 8px; }
+    .modal-sub { font-size: 12px; color: var(--mid); margin-bottom: 28px; line-height: 1.65; }
+    .modal-pwd-label { display: block; font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--mid); margin-bottom: 10px; }
+    .modal-pwd-input { width: 100%; border: none; border-bottom: 1px solid var(--border); padding: 10px 0; font-family: 'DM Sans', sans-serif; font-size: 15px; color: var(--dark); background: transparent; outline: none; display: block; margin-bottom: 6px; transition: border-color .2s; }
+    .modal-pwd-input:focus { border-bottom-color: var(--primary); }
+    .modal-err { font-size: 12px; color: var(--danger); display: none; margin-bottom: 4px; }
+    .modal-err.show { display: block; }
+    .modal-hint { font-size: 11px; color: var(--border); margin: 8px 0 24px; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+    .modal-cancel { background: transparent; border: 1px solid var(--border); color: var(--mid); padding: 12px 24px; font-size: 11px; cursor: pointer; font-family: 'DM Sans', sans-serif; letter-spacing: 0.1em; text-transform: uppercase; }
+    .modal-enter  { background: var(--primary); color: #fff; border: none; padding: 12px 28px; font-size: 11px; cursor: pointer; font-family: 'DM Sans', sans-serif; letter-spacing: 0.1em; text-transform: uppercase; }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+
     @media (max-width: 520px) {
       .form-footer { flex-direction: column; align-items: flex-start; }
       .submit-btn  { width: 100%; text-align: center; }
+      .adm-body { padding: 32px 20px; }
+      .adm-header, .adm-nav { padding-left: 20px; padding-right: 20px; }
     }
   </style>
 </head>
 <body>
 
-  <!-- ══════════════════ HEADER ══════════════════ -->
+<!-- ══════════════ MAIN SITE ══════════════ -->
+<div id="site">
+
   <header class="site-header">
     <div class="church-label">C N M &nbsp;·&nbsp; ECGTJN Church</div>
-
     <div class="logo-wrap">
-      <!--
-        ┌─────────────────────────────────────────────────────────┐
-        │  LOGO INSTRUCTIONS                                       │
-        │  1. Save your logo file as  logo.png  (or .svg / .jpg)  │
-        │  2. Put it in the same folder as this index.html file   │
-        │  3. Update the src below if you used a different name   │
-        └─────────────────────────────────────────────────────────┘
-      -->
-      <img src="ehLogo.png" alt="Empower Her"
-           onerror="this.style.display='none'; document.getElementById('logo-fallback').style.display='block';" />
+      <!--  Save your logo as  ehLogo.png  in the same folder as this file  -->
+      <img src="./ehLogo.png" alt="Empower Her"
+           onerror="this.style.display='none';document.getElementById('logo-fallback').style.display='block';" />
       <div id="logo-fallback" class="logo-fallback" style="display:none;">Empower Her</div>
     </div>
-
     <p class="site-tagline">Youth Women Development &amp; Empowerment Initiative</p>
-
     <nav class="nav">
-      <button class="nav-btn active" onclick="switchTab('stories', this)">Stories</button>
-      <button class="nav-btn" onclick="switchTab('questions', this)">Questions</button>
-      <button class="nav-btn" onclick="switchTab('learnt', this)">What I Learnt</button>
+      <button class="nav-btn active"  onclick="switchTab('stories',this)">Stories</button>
+      <button class="nav-btn"         onclick="switchTab('questions',this)">Questions</button>
+      <button class="nav-btn"         onclick="switchTab('learnt',this)">What I Learnt</button>
+      <button class="nav-btn"         onclick="switchTab('support',this)">Get Support</button>
     </nav>
   </header>
 
-  <!-- ══════════════════ SUCCESS BANNER ══════════════════ -->
-  <div class="success-banner" id="success-banner">
-    ✦ &nbsp;<span id="success-text"></span>
-  </div>
+  <div class="banner" id="banner"><span id="banner-text"></span></div>
 
-  <!-- ══════════════════ MAIN ══════════════════ -->
   <main class="content">
 
-    <!-- ── STORIES ── -->
+    <!-- STORIES -->
     <section class="section active" id="tab-stories">
       <h2 class="section-title">Share your story</h2>
       <p class="section-sub">All stories are posted anonymously</p>
-
       <div class="form-card">
         <label class="field-label">Your story</label>
-        <textarea id="story-text" class="field-textarea"
-          placeholder="Share what's on your heart — your journey, your healing, your breakthrough..."></textarea>
+        <textarea id="story-text" class="field-textarea" placeholder="Share what's on your heart — your journey, your healing, your breakthrough..."></textarea>
         <div class="form-footer">
           <span class="anon-note">✦ No name required. Your identity is protected.</span>
           <button class="submit-btn" id="story-btn" onclick="submitStory()">Share Anonymously</button>
         </div>
       </div>
-
       <div class="feed-label">Community Stories &nbsp;✦</div>
       <div id="stories-feed"><div class="loading-state">Loading stories...</div></div>
     </section>
 
-    <!-- ── QUESTIONS ── -->
+    <!-- QUESTIONS -->
     <section class="section" id="tab-questions">
       <h2 class="section-title">Ask a question</h2>
       <p class="section-sub">Safe space &nbsp;·&nbsp; No judgement &nbsp;·&nbsp; All questions are anonymous</p>
-
       <div class="form-card">
         <label class="field-label">Your question</label>
-        <textarea id="question-text" class="field-textarea"
-          placeholder="What's something you've been afraid to ask? Ask freely here..."></textarea>
+        <textarea id="question-text" class="field-textarea" placeholder="What's something you've been afraid to ask? Ask freely here..."></textarea>
         <div class="form-footer">
           <span class="anon-note">✦ Questions are visible to the community — never to a name.</span>
           <button class="submit-btn" id="question-btn" onclick="submitQuestion()">Ask Anonymously</button>
         </div>
       </div>
-
       <div class="feed-label">Community Questions &nbsp;✦</div>
       <div id="questions-feed"><div class="loading-state">Loading questions...</div></div>
     </section>
 
-    <!-- ── WHAT I LEARNT ── -->
+    <!-- WHAT I LEARNT -->
     <section class="section" id="tab-learnt">
       <h2 class="section-title">What I learnt</h2>
       <p class="section-sub">Share your takeaways from Empower Her events</p>
-
       <div class="form-card">
         <label class="field-label">Event name</label>
-        <input type="text" id="learnt-event" class="field-input"
-               placeholder="e.g. Becoming Her — Women's Month Gathering" />
-
+        <input type="text" id="learnt-event" class="field-input" placeholder="e.g. Becoming Her — Women's Month Gathering" />
         <label class="field-label">What did you learn?</label>
-        <textarea id="learnt-text" class="field-textarea"
-          placeholder="A key insight, a scripture that hit different, something that shifted your perspective..."></textarea>
+        <textarea id="learnt-text" class="field-textarea" placeholder="A key insight, a scripture that hit different, something that shifted your perspective..."></textarea>
         <div class="form-footer">
           <span class="anon-note">✦ Your name won't appear. Only your words.</span>
           <button class="submit-btn" id="learnt-btn" onclick="submitLearnt()">Share Learnings</button>
         </div>
       </div>
-
       <div class="feed-label">Community Learnings &nbsp;✦</div>
       <div id="learnt-feed"><div class="loading-state">Loading learnings...</div></div>
     </section>
 
+    <!-- GET SUPPORT -->
+    <section class="section" id="tab-support">
+      <h2 class="section-title">One-on-one support</h2>
+      <p class="section-sub">Request personal follow-up from our team</p>
+      <div class="support-info">
+        <strong>Your information is private.</strong> Only the Empower Her team at
+        <a href="mailto:womenheal2@gmail.com">womenheal2@gmail.com</a> will see what you share here.
+        We will reach out to you personally.
+      </div>
+      <div class="form-card">
+        <div class="field-grid">
+          <div>
+            <label class="field-label">Full name *</label>
+            <input type="text"  id="sup-name"  class="field-input" placeholder="Your name" />
+          </div>
+          <div>
+            <label class="field-label">Email address *</label>
+            <input type="email" id="sup-email" class="field-input" placeholder="your@email.com" />
+          </div>
+          <div>
+            <label class="field-label">Phone number</label>
+            <input type="tel"   id="sup-phone" class="field-input" placeholder="Optional" />
+          </div>
+        </div>
+        <label class="field-label">What do you need support with? *</label>
+        <textarea id="sup-concern" class="field-textarea" style="min-height:140px;"
+          placeholder="Share what's been on your heart. Our team will reach out to you personally..."></textarea>
+        <div class="consent-row">
+          <input type="checkbox" id="sup-consent" />
+          <label class="consent-label" for="sup-consent">
+            I consent to the Empower Her team contacting me at the details provided above.
+          </label>
+        </div>
+        <div class="support-success" id="sup-success">
+          ✓ Your request has been received. Our team will be in touch soon.
+          If your email app opened, your message is ready to send to womenheal2@gmail.com.
+        </div>
+        <div class="form-footer" style="justify-content:flex-end; margin-top:24px;">
+          <button class="submit-btn" id="sup-btn" onclick="submitSupport()">Request Follow-up</button>
+        </div>
+      </div>
+    </section>
+
   </main>
 
-  <!-- ══════════════════ FOOTER ══════════════════ -->
   <footer class="site-footer">
-    ✦ &nbsp;Empower Her Portal &nbsp;·&nbsp; A safe, anonymous community space
+    <span class="footer-text">✦ &nbsp;Empower Her · A safe, anonymous community space</span>
+    <button class="admin-link" onclick="openAdminModal()">Admin</button>
   </footer>
 
+</div><!-- /site -->
 
-  <script>
-    // ════════════════════════════════════════════════════════════════
-    //  FIREBASE SETUP
-    //  ─────────────────────────────────────────────────────────────
-    //  1. Go to https://console.firebase.google.com
-    //  2. Click "Add project" → name it "empower-her" → Create
-    //  3. In the project dashboard: Build → Firestore Database → Create
-    //     (choose "production mode" → pick a region close to South Africa e.g. europe-west1)
-    //  4. Click the </> web icon on the project overview to register a web app
-    //  5. Copy your firebaseConfig values below, replacing each placeholder
-    //  6. In Firestore → Rules tab, paste the security rules from the bottom of this file
-    // ════════════════════════════════════════════════════════════════
 
-    const firebaseConfig = {
-      apiKey:            "PASTE_YOUR_API_KEY_HERE",
-      authDomain:        "PASTE_YOUR_AUTH_DOMAIN_HERE",
-      projectId:         "PASTE_YOUR_PROJECT_ID_HERE",
-      storageBucket:     "PASTE_YOUR_STORAGE_BUCKET_HERE",
-      messagingSenderId: "PASTE_YOUR_SENDER_ID_HERE",
-      appId:             "PASTE_YOUR_APP_ID_HERE"
-    };
+<!-- ══════════════ ADMIN PANEL ══════════════ -->
+<div id="admin-panel" style="display:none;">
 
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.firestore();
+  <div class="adm-header">
+    <div>
+      <div class="adm-title">Empower Her</div>
+      <div class="adm-subtitle">Admin Dashboard</div>
+    </div>
+    <button class="back-btn" onclick="closeAdmin()">← Back to Portal</button>
+  </div>
 
-    // ─── TAB SWITCHING ────────────────────────────────────────────
-    function switchTab(tab, btn) {
-      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById('tab-' + tab).classList.add('active');
-      btn.classList.add('active');
+  <div class="adm-nav">
+    <button class="adm-nav-btn active" id="adm-tab-stories"   onclick="switchAdminTab('stories')">
+      Stories <span class="pending-badge" id="badge-stories" style="display:none">0</span>
+    </button>
+    <button class="adm-nav-btn" id="adm-tab-questions" onclick="switchAdminTab('questions')">
+      Questions <span class="pending-badge" id="badge-questions" style="display:none">0</span>
+    </button>
+    <button class="adm-nav-btn" id="adm-tab-learnt"    onclick="switchAdminTab('learnt')">
+      What I Learnt <span class="pending-badge" id="badge-learnt" style="display:none">0</span>
+    </button>
+    <button class="adm-nav-btn" id="adm-tab-followups" onclick="switchAdminTab('followups')">Follow-ups</button>
+    <button class="adm-nav-btn" id="adm-tab-settings"  onclick="switchAdminTab('settings')">⚙ Settings</button>
+  </div>
+
+  <div class="adm-body">
+
+    <div class="adm-section active" id="adm-stories">
+      <h3 class="adm-section-title">Stories</h3>
+      <p class="adm-section-sub">Pending first. Publish to show publicly — hide or delete to remove.</p>
+      <div id="adm-stories-list"><div class="adm-empty">Loading...</div></div>
+    </div>
+
+    <div class="adm-section" id="adm-questions">
+      <h3 class="adm-section-title">Questions</h3>
+      <p class="adm-section-sub">Pending first. Publish to show publicly — hide or delete to remove.</p>
+      <div id="adm-questions-list"><div class="adm-empty">Loading...</div></div>
+    </div>
+
+    <div class="adm-section" id="adm-learnt">
+      <h3 class="adm-section-title">What I Learnt</h3>
+      <p class="adm-section-sub">Pending first. Publish to show publicly — hide or delete to remove.</p>
+      <div id="adm-learnt-list"><div class="adm-empty">Loading...</div></div>
+    </div>
+
+    <div class="adm-section" id="adm-followups">
+      <h3 class="adm-section-title">Follow-up Requests</h3>
+      <p class="adm-section-sub">Private — visible only here. Reply directly via email.</p>
+      <div id="adm-followups-list"><div class="adm-empty">Loading...</div></div>
+    </div>
+
+    <div class="adm-section" id="adm-settings">
+      <h3 class="adm-section-title">Settings</h3>
+      <p class="adm-section-sub">Saved to this device's browser storage.</p>
+
+      <div class="settings-block">
+        <span class="settings-key">Logo</span>
+        <p class="settings-note">To use a file: name it <code>ehLogo.png</code> and put it in the same folder as index.html — it loads automatically.<br>To use a hosted URL: paste it below and Save.</p>
+        <input type="text" class="settings-input" id="set-logo" placeholder="https://example.com/your-logo.png" />
+      </div>
+
+      <div class="settings-block">
+        <span class="settings-key">Change Admin Password</span>
+        <input type="password" class="settings-input" id="set-pwd" placeholder="New password (leave blank to keep current)" />
+      </div>
+
+      <div class="settings-ok" id="settings-ok">✓ Settings saved.</div>
+      <button class="settings-save-btn" onclick="saveSettings()">Save Settings</button>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ══════════════ ADMIN LOGIN MODAL ══════════════ -->
+<div id="admin-modal" style="display:none;">
+  <div class="modal-box">
+    <h3 class="modal-title">Admin Access</h3>
+    <p class="modal-sub">Enter your password to manage submissions and follow-up requests.</p>
+    <label class="modal-pwd-label">Password</label>
+    <input type="password" id="modal-pwd" class="modal-pwd-input" placeholder="Admin password"
+           onkeydown="if(event.key==='Enter') checkPassword()" />
+    <div class="modal-err" id="modal-err">Incorrect password. Please try again.</div>
+    <p class="modal-hint">Default: EmpowerHer2026 — change it in Settings after logging in.</p>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeAdminModal()">Cancel</button>
+      <button class="modal-enter"  onclick="checkPassword()">Enter</button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+  /* ────────────────────────────────────────────────────────────────
+     STEP 1 — Paste your Firebase config values here.
+     (Follow the Firebase setup guide in the response above.)
+  ──────────────────────────────────────────────────────────────── */
+ const firebaseConfig = {
+    apiKey: "AIzaSyA3sYaNvPpd-RcFzpzMnWFMlMjuQf0-w6Q",
+    authDomain: "empower-her-f20ce.firebaseapp.com",
+    projectId: "empower-her-f20ce",
+    storageBucket: "empower-her-f20ce.firebasestorage.app",
+    messagingSenderId: "292649941614",
+    appId: "1:292649941614:web:1dc31e599b689ce5c5c47f"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+
+  /* ── SETTINGS ─────────────────────────────────────────────────── */
+  const DEFAULT_PWD  = 'EmpowerHer2026';
+  const KEY_PWD      = 'eh_admin_pwd';
+  const KEY_LOGO     = 'eh_logo_url';
+  const getAdminPwd  = () => localStorage.getItem(KEY_PWD)  || DEFAULT_PWD;
+  const getSavedLogo = () => localStorage.getItem(KEY_LOGO) || '';
+
+  // Apply saved logo on load
+  (function() {
+    const url = getSavedLogo();
+    if (url) {
+      const img = document.querySelector('.logo-wrap img');
+      img.src = url; img.onerror = null;
+      document.getElementById('logo-fallback').style.display = 'none';
     }
+  })();
 
-    // ─── SUCCESS BANNER ───────────────────────────────────────────
-    function showSuccess(msg) {
-      const banner = document.getElementById('success-banner');
-      document.getElementById('success-text').textContent = msg;
-      banner.classList.add('show');
-      setTimeout(() => banner.classList.remove('show'), 4500);
+  /* ── HELPERS ──────────────────────────────────────────────────── */
+  function escHtml(s) {
+    return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function formatDate(ts) {
+    if (!ts) return '—';
+    const d = ts.toDate ? ts.toDate() : new Date(ts);
+    return d.toLocaleDateString('en-ZA', { day:'numeric', month:'long', year:'numeric' });
+  }
+
+  /* ── BANNER ───────────────────────────────────────────────────── */
+  let _bTimer;
+  function showBanner(msg, type='success') {
+    clearTimeout(_bTimer);
+    const el = document.getElementById('banner');
+    document.getElementById('banner-text').textContent = msg;
+    el.className = `banner ${type} show`;
+    _bTimer = setTimeout(() => el.classList.remove('show'), 5500);
+  }
+
+  /* ── PUBLIC TAB SWITCH ────────────────────────────────────────── */
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  /* ── RENDER PUBLIC FEED ───────────────────────────────────────── */
+  function renderFeed(id, docs, type) {
+    const el = document.getElementById(id);
+    if (!docs.length) {
+      const msg = { stories:'Be the first to share your story.', questions:'No questions yet. Yours could be the first.', learnt:'Be the first to share your takeaways.' };
+      el.innerHTML = `<div class="empty-state">${msg[type]}</div>`; return;
     }
+    el.innerHTML = docs.map(doc => {
+      const d   = doc.data();
+      const ev  = (type==='learnt' && d.eventName) ? `<div class="post-event">✦ &nbsp;${escHtml(d.eventName)}</div>` : '';
+      const lbl = type==='stories' ? 'Shared anonymously' : type==='questions' ? 'Asked anonymously' : 'Shared learnings';
+      return `<div class="post-card"><div class="post-accent"></div><div class="post-body">${ev}<div class="post-text">${escHtml(d.content)}</div><div class="post-meta">${lbl} &nbsp;·&nbsp; ${formatDate(d.createdAt)}</div></div></div>`;
+    }).join('');
+  }
 
-    // ─── DATE FORMAT ──────────────────────────────────────────────
-    function formatDate(ts) {
-      if (!ts) return '';
-      const d = ts.toDate ? ts.toDate() : new Date(ts);
-      return d.toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric' });
+  /* ── REAL-TIME LISTENERS (approved only) ──────────────────────── */
+  db.collection('stories').where('status','==','approved').orderBy('createdAt','desc').limit(60)
+    .onSnapshot(s => renderFeed('stories-feed', s.docs, 'stories'));
+  db.collection('questions').where('status','==','approved').orderBy('createdAt','desc').limit(60)
+    .onSnapshot(s => renderFeed('questions-feed', s.docs, 'questions'));
+  db.collection('learnt').where('status','==','approved').orderBy('createdAt','desc').limit(60)
+    .onSnapshot(s => renderFeed('learnt-feed', s.docs, 'learnt'));
+
+  /* ── SUBMIT: STORY ────────────────────────────────────────────── */
+  async function submitStory() {
+    const text = document.getElementById('story-text').value.trim();
+    if (!text) return;
+    const btn = document.getElementById('story-btn');
+    btn.disabled = true; btn.textContent = 'Sharing...';
+    try {
+      await db.collection('stories').add({ content: text, status: 'pending', createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+      document.getElementById('story-text').value = '';
+      showBanner('Your story has been submitted. It will appear once reviewed.');
+    } catch(e) { showBanner('Something went wrong. Please try again.', 'error'); }
+    btn.disabled = false; btn.textContent = 'Share Anonymously';
+  }
+
+  /* ── SUBMIT: QUESTION ─────────────────────────────────────────── */
+  async function submitQuestion() {
+    const text = document.getElementById('question-text').value.trim();
+    if (!text) return;
+    const btn = document.getElementById('question-btn');
+    btn.disabled = true; btn.textContent = 'Submitting...';
+    try {
+      await db.collection('questions').add({ content: text, status: 'pending', createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+      document.getElementById('question-text').value = '';
+      showBanner('Your question has been submitted. It will appear once reviewed.');
+    } catch(e) { showBanner('Something went wrong. Please try again.', 'error'); }
+    btn.disabled = false; btn.textContent = 'Ask Anonymously';
+  }
+
+  /* ── SUBMIT: WHAT I LEARNT ────────────────────────────────────── */
+  async function submitLearnt() {
+    const ev   = document.getElementById('learnt-event').value.trim();
+    const text = document.getElementById('learnt-text').value.trim();
+    if (!ev || !text) { showBanner('Please fill in both the event name and what you learnt.', 'error'); return; }
+    const btn = document.getElementById('learnt-btn');
+    btn.disabled = true; btn.textContent = 'Sharing...';
+    try {
+      await db.collection('learnt').add({ eventName: ev, content: text, status: 'pending', createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+      document.getElementById('learnt-event').value = '';
+      document.getElementById('learnt-text').value  = '';
+      showBanner('Your learnings have been submitted. They will appear once reviewed.');
+    } catch(e) { showBanner('Something went wrong. Please try again.', 'error'); }
+    btn.disabled = false; btn.textContent = 'Share Learnings';
+  }
+
+  /* ── SUBMIT: GET SUPPORT ──────────────────────────────────────── */
+  async function submitSupport() {
+    const name    = document.getElementById('sup-name').value.trim();
+    const email   = document.getElementById('sup-email').value.trim();
+    const phone   = document.getElementById('sup-phone').value.trim();
+    const concern = document.getElementById('sup-concern').value.trim();
+    const consent = document.getElementById('sup-consent').checked;
+    if (!name || !email || !concern) { showBanner('Please fill in all required fields (*).', 'error'); return; }
+    if (!consent) { showBanner('Please check the consent box before submitting.', 'error'); return; }
+    const btn = document.getElementById('sup-btn');
+    btn.disabled = true; btn.textContent = 'Sending...';
+    try {
+      await db.collection('support').add({ name, email, phone: phone||'', concern, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+      const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\nPhone: ${phone||'Not provided'}\n\nConcern:\n${concern}`);
+      window.open(`mailto:womenheal2@gmail.com?subject=Empower Her – One-on-One Help Request&body=${body}`);
+      ['sup-name','sup-email','sup-phone','sup-concern'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('sup-consent').checked = false;
+      const ok = document.getElementById('sup-success');
+      ok.classList.add('show');
+      setTimeout(() => ok.classList.remove('show'), 10000);
+    } catch(e) { showBanner('Something went wrong. Please try again.', 'error'); }
+    btn.disabled = false; btn.textContent = 'Request Follow-up';
+  }
+
+  /* ══════════════════════════════════════════
+     ADMIN
+  ══════════════════════════════════════════ */
+
+  function openAdminModal() {
+    document.getElementById('admin-modal').style.display = 'flex';
+    document.getElementById('modal-pwd').value = '';
+    document.getElementById('modal-err').classList.remove('show');
+    setTimeout(() => document.getElementById('modal-pwd').focus(), 80);
+  }
+  function closeAdminModal() { document.getElementById('admin-modal').style.display = 'none'; }
+
+  function checkPassword() {
+    if (document.getElementById('modal-pwd').value === getAdminPwd()) {
+      closeAdminModal(); openAdmin();
+    } else {
+      document.getElementById('modal-err').classList.add('show');
+      document.getElementById('modal-pwd').value = '';
+      document.getElementById('modal-pwd').focus();
     }
+  }
 
-    // ─── RENDER HELPERS ───────────────────────────────────────────
-    function renderPosts(containerId, docs, type) {
-      const el = document.getElementById(containerId);
-      if (docs.length === 0) {
-        el.innerHTML = `<div class="empty-state">
-          ${type === 'stories' ? 'Be the first to share your story.' :
-            type === 'questions' ? 'No questions yet. Yours could be the first.' :
-            'Be the first to share your takeaways.'}
-        </div>`;
-        return;
-      }
-      el.innerHTML = docs.map(doc => {
-        const d = doc.data();
-        const eventBadge = (type === 'learnt' && d.eventName)
-          ? `<div class="post-event">✦ &nbsp;${escHtml(d.eventName)}</div>` : '';
-        const metaLabel = type === 'stories' ? 'Shared anonymously'
-                        : type === 'questions' ? 'Asked anonymously'
-                        : 'Shared learnings';
-        return `
-          <div class="post-card">
-            <div class="post-accent"></div>
-            <div class="post-body">
-              ${eventBadge}
-              <div class="post-text">${escHtml(d.content)}</div>
-              <div class="post-meta">${metaLabel} &nbsp;·&nbsp; ${formatDate(d.createdAt)}</div>
+  function openAdmin() {
+    document.getElementById('site').style.display = 'none';
+    document.getElementById('admin-panel').style.display = 'block';
+    document.getElementById('set-logo').value = getSavedLogo();
+    document.getElementById('set-pwd').value  = '';
+    ['stories','questions','learnt','followups'].forEach(loadAdminSection);
+  }
+
+  function closeAdmin() {
+    document.getElementById('admin-panel').style.display = 'none';
+    document.getElementById('site').style.display = 'block';
+  }
+
+  /* ── ADMIN TAB SWITCH ─────────────────────────────────────────── */
+  function switchAdminTab(tab) {
+    document.querySelectorAll('.adm-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.adm-nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('adm-' + tab).classList.add('active');
+    document.getElementById('adm-tab-' + tab).classList.add('active');
+  }
+
+  /* ── LOAD ADMIN DATA ──────────────────────────────────────────── */
+  async function loadAdminSection(type) {
+    if (type === 'followups') {
+      const el = document.getElementById('adm-followups-list');
+      el.innerHTML = '<div class="adm-empty">Loading...</div>';
+      try {
+        const snap = await db.collection('support').orderBy('createdAt','desc').get();
+        if (snap.empty) { el.innerHTML = '<div class="adm-empty">No follow-up requests yet.</div>'; return; }
+        el.innerHTML = snap.docs.map(doc => {
+          const d = doc.data();
+          const mailBody = encodeURIComponent(`Hi ${d.name},\n\nThank you for reaching out to Empower Her. We have received your request and will be in touch shortly.\n\nBlessings,\nEmpower Her Team`);
+          return `<div class="fu-card">
+            <div class="fu-grid">
+              <div><div class="fu-key">Name</div><div class="fu-val">${escHtml(d.name)}</div></div>
+              <div><div class="fu-key">Email</div><div class="fu-val">${escHtml(d.email)}</div></div>
+              <div><div class="fu-key">Phone</div><div class="fu-val">${escHtml(d.phone||'—')}</div></div>
+              <div><div class="fu-key">Submitted</div><div class="fu-val">${formatDate(d.createdAt)}</div></div>
             </div>
+            <div class="fu-concern">${escHtml(d.concern)}</div>
+            <a class="reply-btn" href="mailto:${escHtml(d.email)}?subject=Re: Empower Her – One-on-One Support&body=${mailBody}">Reply via Email</a>
           </div>`;
+        }).join('');
+      } catch(e) { el.innerHTML = '<div class="adm-empty">Error loading data.</div>'; console.error(e); }
+      return;
+    }
+
+    const listEl   = document.getElementById(`adm-${type}-list`);
+    const badgeEl  = document.getElementById(`badge-${type}`);
+    listEl.innerHTML = '<div class="adm-empty">Loading...</div>';
+    try {
+      const snap   = await db.collection(type).orderBy('createdAt','desc').get();
+      if (snap.empty) { listEl.innerHTML = '<div class="adm-empty">No submissions yet.</div>'; badgeEl.style.display='none'; return; }
+
+      const order  = { pending:0, hidden:1, approved:2 };
+      const sorted = [...snap.docs].sort((a,b) => (order[a.data().status]??3) - (order[b.data().status]??3));
+
+      const pending = snap.docs.filter(d => d.data().status === 'pending').length;
+      badgeEl.style.display = pending ? 'inline-block' : 'none';
+      if (pending) badgeEl.textContent = pending;
+
+      listEl.innerHTML = sorted.map(doc => {
+        const d  = doc.data();
+        const id = doc.id;
+        const st = d.status || 'pending';
+        const ev = (type==='learnt' && d.eventName) ? `<div class="adm-event-tag">✦ &nbsp;${escHtml(d.eventName)}</div>` : '';
+        const stLabel = { pending:'Pending Review', approved:'Published', hidden:'Hidden' }[st] || st;
+        const publishBtn = st !== 'approved' ? `<button class="act-btn publish" onclick="updateStatus('${type}','${id}','approved',this)">Publish</button>` : '';
+        const hideBtn    = st === 'approved'  ? `<button class="act-btn hide"    onclick="updateStatus('${type}','${id}','hidden',this)">Hide</button>` : '';
+        const delBtn     = `<button class="act-btn del" onclick="deleteItem('${type}','${id}',this)">Delete</button>`;
+        return `<div class="adm-card status-${st}" id="adm-card-${id}">
+          ${ev}
+          <div class="adm-card-text">${escHtml(d.content)}</div>
+          <div class="adm-card-footer">
+            <span class="adm-card-meta">${formatDate(d.createdAt)} &nbsp;·&nbsp; <span class="status-tag ${st}">${stLabel}</span></span>
+            <div class="adm-actions">${publishBtn}${hideBtn}${delBtn}</div>
+          </div>
+        </div>`;
       }).join('');
+    } catch(e) { listEl.innerHTML = '<div class="adm-empty">Error loading data.</div>'; console.error(e); }
+  }
+
+  /* ── UPDATE STATUS ────────────────────────────────────────────── */
+  async function updateStatus(collection, docId, newStatus, btn) {
+    btn.disabled = true; btn.textContent = '...';
+    try {
+      await db.collection(collection).doc(docId).update({ status: newStatus });
+      await loadAdminSection(collection);
+    } catch(e) { alert('Error updating. Check console.'); btn.disabled = false; console.error(e); }
+  }
+
+  /* ── DELETE ───────────────────────────────────────────────────── */
+  async function deleteItem(collection, docId, btn) {
+    if (!confirm('Delete this permanently? This cannot be undone.')) return;
+    btn.disabled = true; btn.textContent = '...';
+    try {
+      await db.collection(collection).doc(docId).delete();
+      document.getElementById('adm-card-' + docId)?.remove();
+      await loadAdminSection(collection);
+    } catch(e) { alert('Error deleting. Check console.'); btn.disabled = false; console.error(e); }
+  }
+
+  /* ── SAVE SETTINGS ────────────────────────────────────────────── */
+  function saveSettings() {
+    const logoUrl = document.getElementById('set-logo').value.trim();
+    const newPwd  = document.getElementById('set-pwd').value.trim();
+    if (logoUrl) {
+      localStorage.setItem(KEY_LOGO, logoUrl);
+      const img = document.querySelector('.logo-wrap img');
+      img.src = logoUrl; img.style.display = 'block';
+      document.getElementById('logo-fallback').style.display = 'none';
+    } else {
+      localStorage.removeItem(KEY_LOGO);
     }
-
-    function escHtml(str) {
-      return String(str)
-        .replace(/&/g,'&amp;').replace(/</g,'&lt;')
-        .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-    }
-
-    // ─── LOAD FEEDS (real-time listeners) ─────────────────────────
-    db.collection('stories').orderBy('createdAt','desc').limit(50)
-      .onSnapshot(snap => renderPosts('stories-feed', snap.docs, 'stories'));
-
-    db.collection('questions').orderBy('createdAt','desc').limit(50)
-      .onSnapshot(snap => renderPosts('questions-feed', snap.docs, 'questions'));
-
-    db.collection('learnt').orderBy('createdAt','desc').limit(50)
-      .onSnapshot(snap => renderPosts('learnt-feed', snap.docs, 'learnt'));
-
-    // ─── SUBMIT: STORY ────────────────────────────────────────────
-    async function submitStory() {
-      const text = document.getElementById('story-text').value.trim();
-      if (!text) return;
-      const btn = document.getElementById('story-btn');
-      btn.disabled = true; btn.textContent = 'Sharing...';
-      try {
-        await db.collection('stories').add({
-          content: text,
-          createdAt: firebase.firestore.FieldValue.serverTimestamp()
-        });
-        document.getElementById('story-text').value = '';
-        showSuccess('Your story has been shared with the community.');
-      } catch(e) { alert('Something went wrong. Please try again.'); console.error(e); }
-      btn.disabled = false; btn.textContent = 'Share Anonymously';
-    }
-
-    // ─── SUBMIT: QUESTION ─────────────────────────────────────────
-    async function submitQuestion() {
-      const text = document.getElementById('question-text').value.trim();
-      if (!text) return;
-      const btn = document.getElementById('question-btn');
-      btn.disabled = true; btn.textContent = 'Submitting...';
-      try {
-        await db.collection('questions').add({
-          content: text,
-          createdAt: firebase.firestore.FieldValue.serverTimestamp()
-        });
-        document.getElementById('question-text').value = '';
-        showSuccess('Your question has been submitted anonymously.');
-      } catch(e) { alert('Something went wrong. Please try again.'); console.error(e); }
-      btn.disabled = false; btn.textContent = 'Ask Anonymously';
-    }
-
-    // ─── SUBMIT: WHAT I LEARNT ───────────────────────────────────
-    async function submitLearnt() {
-      const eventName = document.getElementById('learnt-event').value.trim();
-      const text      = document.getElementById('learnt-text').value.trim();
-      if (!eventName || !text) {
-        alert('Please fill in both the event name and what you learnt.');
-        return;
-      }
-      const btn = document.getElementById('learnt-btn');
-      btn.disabled = true; btn.textContent = 'Sharing...';
-      try {
-        await db.collection('learnt').add({
-          eventName,
-          content: text,
-          createdAt: firebase.firestore.FieldValue.serverTimestamp()
-        });
-        document.getElementById('learnt-event').value = '';
-        document.getElementById('learnt-text').value  = '';
-        showSuccess('Your learnings have been shared with the community.');
-      } catch(e) { alert('Something went wrong. Please try again.'); console.error(e); }
-      btn.disabled = false; btn.textContent = 'Share Learnings';
-    }
-
-
-    /*
-    ════════════════════════════════════════════════════════════════
-     FIRESTORE SECURITY RULES
-     ─────────────────────────────────────────────────────────────
-     In Firebase Console → Firestore → Rules tab, replace everything
-     with the rules below, then click "Publish":
-
-    rules_version = '2';
-    service cloud.firestore {
-      match /databases/{database}/documents {
-
-        match /stories/{doc} {
-          allow read: if true;
-          allow create: if request.resource.data.content is string
-                        && request.resource.data.content.size() > 0
-                        && request.resource.data.content.size() < 5000;
-          allow update, delete: if false;
-        }
-
-        match /questions/{doc} {
-          allow read: if true;
-          allow create: if request.resource.data.content is string
-                        && request.resource.data.content.size() > 0
-                        && request.resource.data.content.size() < 2000;
-          allow update, delete: if false;
-        }
-
-        match /learnt/{doc} {
-          allow read: if true;
-          allow create: if request.resource.data.content is string
-                        && request.resource.data.content.size() > 0
-                        && request.resource.data.content.size() < 5000
-                        && request.resource.data.eventName is string
-                        && request.resource.data.eventName.size() > 0;
-          allow update, delete: if false;
-        }
-
-      }
-    }
-    ════════════════════════════════════════════════════════════════
-    */
-  </script>
+    if (newPwd) localStorage.setItem(KEY_PWD, newPwd);
+    const ok = document.getElementById('settings-ok');
+    ok.classList.add('show');
+    setTimeout(() => ok.classList.remove('show'), 3500);
+  }
+</script>
 </body>
 </html>
